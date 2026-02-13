@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wet Leg DP Level Transmitter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(to bottom right, #0f172a, #164e63, #0f172a);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #67e8f9;
+            font-size: 1.1rem;
+        }
+        
+        .slider-section, .panel, .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .slider-section h3 {
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        
+        .slider-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            appearance: none;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            color: #67e8f9;
+            font-size: 0.875rem;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            padding: 32px;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        
+        .panel-header h2 {
+            font-size: 1.5rem;
+            margin-left: 12px;
+        }
+        
+        .system-container {
+            width: 320px;
+            height: 480px;
+            margin: 0 auto 24px;
+        }
+        
+        .digital-display {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            margin-bottom: 16px;
+        }
+        
+        .display-value {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .display-unit {
+            color: #67e8f9;
+            font-size: 0.875rem;
+            margin-top: 4px;
+        }
+        
+        .controller-panel {
+            background: linear-gradient(to bottom right, #1e293b, #0f172a);
+            border-radius: 12px;
+            padding: 32px;
+            border: 4px solid #475569;
+            margin-bottom: 24px;
+        }
+        
+        .status-led {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .output-box {
+            background: black;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .output-label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        
+        .output-value {
+            font-size: 2.25rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+        }
+        
+        .output-unit {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+        
+        .bar-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #475569;
+            margin-bottom: 16px;
+        }
+        
+        .bar-label {
+            color: #86efac;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .bar-track {
+            width: 100%;
+            height: 32px;
+            background: #1e293b;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            transition: width 0.3s ease-out;
+        }
+        
+        .bar-markers {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+        
+        .calc-box {
+            background: rgba(6, 182, 212, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+        
+        .calc-box h3 {
+            font-size: 0.875rem;
+            margin-bottom: 12px;
+        }
+        
+        .calc-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+        }
+        
+        .calc-label {
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        
+        .calc-value {
+            color: #67e8f9;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+        
+        .info-panel h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+        
+        .info-panel p {
+            color: #67e8f9;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Wet Leg DP Level Transmitter</h1>
+            <p>Differential Pressure Level Measurement with Reference Leg</p>
+        </div>
+        
+        <div class="slider-section">
+            <h3>Adjust Tank Level</h3>
+            <div class="slider-container">
+                <input type="range" id="levelSlider" min="10" max="90" step="0.1" value="50">
+                <div class="slider-labels">
+                    <span>10 inches / 4 mA</span>
+                    <span>50 inches / 12 mA</span>
+                    <span>90 inches / 20 mA</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>DP Transmitter System</h2>
+                </div>
+                
+                <div class="system-container">
+                    <svg id="systemSvg" viewBox="0 0 320 480" style="width: 100%; height: 100%;">
+                        <!-- Tank -->
+                        <g id="tank">
+                            <!-- Tank body -->
+                            <rect x="40" y="80" width="100" height="300" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                            
+                            <!-- Tank scale markers -->
+                            <line x1="35" y1="80" x2="40" y2="80" stroke="#64748b" stroke-width="2"/>
+                            <text x="30" y="85" text-anchor="end" fill="#94a3b8" font-size="10">100"</text>
+                            
+                            <line x1="35" y1="180" x2="40" y2="180" stroke="#64748b" stroke-width="2"/>
+                            <text x="30" y="185" text-anchor="end" fill="#94a3b8" font-size="10">67"</text>
+                            
+                            <line x1="35" y1="280" x2="40" y2="280" stroke="#64748b" stroke-width="2"/>
+                            <text x="30" y="285" text-anchor="end" fill="#94a3b8" font-size="10">33"</text>
+                            
+                            <line x1="35" y1="380" x2="40" y2="380" stroke="#64748b" stroke-width="2"/>
+                            <text x="30" y="385" text-anchor="end" fill="#94a3b8" font-size="10">0"</text>
+                            
+                            <!-- Process liquid in tank -->
+                            <rect id="tankLiquid" x="42" y="200" width="96" height="178" fill="#06b6d4"/>
+                            
+                            <!-- Tank top -->
+                            <ellipse cx="90" cy="80" rx="50" ry="8" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                            
+                            <!-- Tank bottom nozzle -->
+                            <rect x="70" y="380" width="40" height="15" fill="#334155" stroke="#475569" stroke-width="2"/>
+                            
+                            <!-- High pressure connection to tank -->
+                            <rect x="140" y="370" width="20" height="10" fill="#64748b" stroke="#475569" stroke-width="1"/>
+                            <line x1="160" y1="375" x2="200" y2="375" stroke="#ef4444" stroke-width="3"/>
+                            <text x="145" y="367" text-anchor="middle" fill="#fca5a5" font-size="8">HP</text>
+                        </g>
+                        
+                        <!-- Wet Leg (Reference Leg) -->
+                        <g id="wetLeg">
+                            <!-- Wet leg tube -->
+                            <rect x="200" y="80" width="30" height="300" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+                            
+                            <!-- Reference liquid (always full) -->
+                            <rect x="202" y="82" width="26" height="296" fill="#8b5cf6"/>
+                            
+                            <!-- Wet leg label -->
+                            <text x="215" y="40" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="bold">WET LEG</text>
+                            <text x="215" y="53" text-anchor="middle" fill="#c4b5fd" font-size="9">SG = 1.04</text>
+                            
+                            <!-- Low pressure connection -->
+                            <rect x="200" y="370" width="20" height="10" fill="#64748b" stroke="#475569" stroke-width="1"/>
+                            <line x1="200" y1="375" x2="260" y2="375" stroke="#3b82f6" stroke-width="3"/>
+                            <text x="210" y="367" text-anchor="middle" fill="#93c5fd" font-size="8">LP</text>
+                            
+                            <!-- Top connection -->
+                            <line x1="215" y1="80" x2="215" y2="65" stroke="#475569" stroke-width="2"/>
+                            <rect x="205" y="60" width="20" height="10" rx="2" fill="#334155" stroke="#475569" stroke-width="1"/>
+                        </g>
+                        
+                        <!-- DP Transmitter -->
+                        <g id="transmitter">
+                            <rect x="260" y="340" width="50" height="70" rx="5" fill="#334155" stroke="#475569" stroke-width="2"/>
+                            <text x="285" y="360" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="bold">DP</text>
+                            <text x="285" y="370" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="bold">XMTR</text>
+                            
+                            <!-- Display on transmitter -->
+                            <rect x="267" y="380" width="36" height="20" rx="2" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+                            <text id="xmtrDP" x="285" y="393" text-anchor="middle" fill="#10b981" font-size="10" font-weight="bold">20.0</text>
+                            
+                            <!-- Connection ports -->
+                            <circle cx="265" cy="365" r="4" fill="#ef4444" stroke="#dc2626" stroke-width="1"/>
+                            <circle cx="265" cy="385" r="4" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/>
+                            
+                            <!-- Port labels -->
+                            <text x="255" y="368" text-anchor="end" fill="#fca5a5" font-size="7">H</text>
+                            <text x="255" y="388" text-anchor="end" fill="#93c5fd" font-size="7">L</text>
+                        </g>
+                        
+                        <!-- Level indicator arrow -->
+                        <g id="levelArrow">
+                            <path id="arrow" d="M 25 200 L 35 203 L 35 197 Z" fill="#10b981" stroke="#059669" stroke-width="1"/>
+                            <text id="levelText" x="20" y="203" text-anchor="end" fill="#10b981" font-size="10" font-weight="bold">50"</text>
+                        </g>
+                    </svg>
+                </div>
+                
+                <div class="digital-display">
+                    <div class="display-value" id="levelValue">50.0</div>
+                    <div class="display-unit">inches</div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Transmitter Output</h2>
+                </div>
+                
+                <div class="controller-panel">
+                    <div class="status-led">
+                        <div class="led"></div>
+                        <span style="color: #86efac; font-size: 0.875rem;">TRANSMITTING</span>
+                    </div>
+                    
+                    <div class="output-grid">
+                        <div class="output-box" style="border: 1px solid rgba(6, 182, 212, 0.5);">
+                            <div class="output-label" style="color: #67e8f9;">DIFF PRESSURE</div>
+                            <div class="output-value" id="dpValue" style="color: #22d3ee;">20.0</div>
+                            <div class="output-unit" style="color: #67e8f9;">"H₂O</div>
+                        </div>
+                        
+                        <div class="output-box" style="border: 1px solid rgba(16, 185, 129, 0.5);">
+                            <div class="output-label" style="color: #6ee7b7;">CURRENT</div>
+                            <div class="output-value" id="currentValue" style="color: #34d399;">12.00</div>
+                            <div class="output-unit" style="color: #6ee7b7;">mA</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bar-container">
+                        <div class="bar-label">Signal Strength</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" id="barFill" style="background: linear-gradient(to right, #10b981, #22d3ee);"></div>
+                        </div>
+                        <div class="bar-markers">
+                            <span>4mA</span>
+                            <span>12mA</span>
+                            <span>20mA</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="calc-box">
+                    <h3>Pressure Calculations</h3>
+                    
+                    <div class="calc-item">
+                        <div class="calc-label">High Side Pressure (Tank):</div>
+                        <div class="calc-value">P_H = Level × SG_tank × 0.036</div>
+                        <div class="calc-value" id="calcPH">P_H = 50 × 1.0 × 0.036 = 1.80 psi</div>
+                    </div>
+                    
+                    <div class="calc-item">
+                        <div class="calc-label">Low Side Pressure (Wet Leg):</div>
+                        <div class="calc-value">P_L = 100 × SG_wetleg × 0.036</div>
+                        <div class="calc-value" id="calcPL">P_L = 100 × 1.04 × 0.036 = 3.74 psi</div>
+                    </div>
+                    
+                    <div class="calc-item">
+                        <div class="calc-label">Differential Pressure:</div>
+                        <div class="calc-value">ΔP = P_H - P_L</div>
+                        <div class="calc-value" id="calcDP">ΔP = 1.80 - 3.74 = -1.94 psi</div>
+                    </div>
+                    
+                    <div class="calc-item" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <div class="calc-label">Span Calibration:</div>
+                        <div class="calc-value">10" → 4mA | 90" → 20mA</div>
+                        <div class="calc-value">Span = 80 inches</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3>Wet Leg DP Level Measurement</h3>
+            <p>
+                A wet leg configuration is used when measuring level in applications where the low-pressure side of the DP transmitter 
+                needs a constant reference pressure. The wet leg (reference leg) is filled with a known fluid (SG = 1.04) and remains 
+                at a constant height of 100 inches. The high-pressure side connects to the tank bottom.
+            </p>
+            <p>
+                <strong>How it works:</strong> The transmitter measures the difference between the tank pressure (high side) and the 
+                wet leg pressure (low side). As the tank level increases, the high-side pressure increases, making the differential 
+                pressure less negative (or more positive). The transmitter is calibrated so that 10 inches of level produces 4mA output 
+                and 90 inches produces 20mA output.
+            </p>
+            <p>
+                <strong>Key Concept:</strong> Since the wet leg pressure is constant and greater than the minimum tank pressure, the 
+                differential pressure is negative at low levels and becomes less negative as level increases. The transmitter electronics 
+                convert this changing ΔP into a proportional 4-20mA signal across the calibrated span (10-90 inches).
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        const slider = document.getElementById('levelSlider');
+        const levelValue = document.getElementById('levelValue');
+        const dpValue = document.getElementById('dpValue');
+        const currentValue = document.getElementById('currentValue');
+        const barFill = document.getElementById('barFill');
+        const tankLiquid = document.getElementById('tankLiquid');
+        const arrow = document.getElementById('arrow');
+        const levelText = document.getElementById('levelText');
+        const xmtrDP = document.getElementById('xmtrDP');
+        const calcPH = document.getElementById('calcPH');
+        const calcPL = document.getElementById('calcPL');
+        const calcDP = document.getElementById('calcDP');
+        
+        // Constants
+        const tankHeight = 100; // inches
+        const wetLegSG = 1.04;
+        const tankSG = 1.0; // assuming water
+        const psiPerInchH2O = 0.036; // conversion factor
+        const minLevel = 10; // inches
+        const maxLevel = 90; // inches
+        const span = maxLevel - minLevel; // 80 inches
+        
+        function getLevelColor(level) {
+            const pct = ((level - minLevel) / span) * 100;
+            if (pct < 25) return { primary: '#3b82f6', secondary: '#2563eb' };
+            if (pct < 50) return { primary: '#10b981', secondary: '#059669' };
+            if (pct < 75) return { primary: '#f59e0b', secondary: '#d97706' };
+            return { primary: '#ef4444', secondary: '#dc2626' };
+        }
+        
+        function updateValues() {
+            const level = parseFloat(slider.value);
+            
+            // Calculate pressures
+            // High side pressure (from tank level)
+            const P_H = level * tankSG * psiPerInchH2O; // psi
+            
+            // Low side pressure (from wet leg - always full at 100 inches)
+            const P_L = tankHeight * wetLegSG * psiPerInchH2O; // psi
+            
+            // Differential pressure (ΔP = P_H - P_L)
+            const deltaP_psi = P_H - P_L;
+            const deltaP_inH2O = deltaP_psi / psiPerInchH2O; // convert back to inches H2O
+            
+            // Calculate current output (4-20mA based on 10-90 inch span)
+            const current = 4 + ((level - minLevel) / span) * 16;
+            
+            const color = getLevelColor(level);
+            const percentage = ((level - minLevel) / span) * 100;
+            
+            // Update displays
+            levelValue.textContent = level.toFixed(1);
+            levelValue.style.color = color.primary;
+            dpValue.textContent = deltaP_inH2O.toFixed(2);
+            currentValue.textContent = current.toFixed(2);
+            xmtrDP.textContent = deltaP_inH2O.toFixed(1);
+            
+            // Update bar fill
+            barFill.style.width = percentage + '%';
+            
+            // Update slider background
+            slider.style.background = `linear-gradient(to right, #3b82f6 0%, ${color.primary} ${percentage}%, #334155 ${percentage}%, #334155 100%)`;
+            
+            // Update tank liquid level
+            // Tank goes from y=80 (top) to y=380 (bottom), so 300 pixels total
+            const liquidHeight = (level / tankHeight) * 300;
+            const liquidY = 380 - liquidHeight;
+            tankLiquid.setAttribute('y', liquidY);
+            tankLiquid.setAttribute('height', liquidHeight);
+            tankLiquid.setAttribute('fill', color.primary);
+            
+            // Update level arrow position
+            arrow.setAttribute('d', `M 25 ${liquidY} L 35 ${liquidY + 3} L 35 ${liquidY - 3} Z`);
+            levelText.setAttribute('y', liquidY + 3);
+            levelText.textContent = level.toFixed(0) + '"';
+            arrow.setAttribute('fill', color.primary);
+            levelText.setAttribute('fill', color.primary);
+            
+            // Update calculations display
+            calcPH.textContent = `P_H = ${level.toFixed(1)} × ${tankSG.toFixed(1)} × 0.036 = ${P_H.toFixed(2)} psi`;
+            calcPL.textContent = `P_L = ${tankHeight} × ${wetLegSG.toFixed(2)} × 0.036 = ${P_L.toFixed(2)} psi`;
+            calcDP.textContent = `ΔP = ${P_H.toFixed(2)} - ${P_L.toFixed(2)} = ${deltaP_psi.toFixed(2)} psi (${deltaP_inH2O.toFixed(2)} "H₂O)`;
+        }
+        
+        slider.addEventListener('input', updateValues);
+        
+        // Initialize
+        updateValues();
+    </script>
+</body>
+</html>
